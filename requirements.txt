@@ -1,0 +1,18 @@
+# Editor
+fastapi>=0.115
+uvicorn>=0.30
+pillow>=11
+numpy>=2
+opencv-python-headless>=4.10
+python-multipart>=0.0.9
+pillow-heif>=0.18
+
+# API de Gemini (solo se usa en modo real)
+google-genai>=3.0
+
+# Recorte de las figuritas del pessebre (modelo BiRefNet local; ~970 MB la primera vez en ~/.rembg/models)
+rembg[cpu]>=2.0
+
+# Tests
+pytest>=8
+httpx>=0.27

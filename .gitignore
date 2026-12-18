@@ -1,0 +1,24 @@
+# Secretos y entorno
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Fotos de personas y todo lo que sale de ellas: que no acabe nunca en un repositorio
+personas/
+avatares/
+escenas/
+trabajo/
+salida/
+demo/
+proyecto.json
+versiones/
+pessebre/
+postal_salida/
+pesebre_salidas/
+
+# Cosas de cada ordenador y del proyecto 3D de las figuritas (fotos y modelos de las figuras con caras)
+3dfigures/
+ajustes.json
+.claude/
+.DS_Store

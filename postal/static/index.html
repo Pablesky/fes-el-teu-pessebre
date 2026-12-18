@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Postal de Navidad · editor</title>
+<link rel="stylesheet" href="/static/estilo.css">
+</head>
+<body>
+<header>
+  <div class="titulo">Postal de Navidad <span id="modo" class="modo"></span></div>
+  <div id="gasto" class="gasto"></div>
+  <button id="btn-exportar" class="primario">Exportar postal</button>
+</header>
+<main>
+  <section id="zona-lienzo">
+    <canvas id="lienzo"></canvas>
+    <div id="sin-escena" class="vacio" hidden>Aún no hay escena base. Créala o súbela en la pestaña «Escena».</div>
+    <div id="ayuda-lienzo" class="ayuda-lienzo"></div>
+  </section>
+  <aside>
+    <nav class="pestanas">
+      <button data-pestana="caras" class="activa">Caras</button>
+      <button data-pestana="avatares">Avatares</button>
+      <button data-pestana="escena">Escena</button>
+    </nav>
+
+    <div id="pestana-caras" class="pestana">
+      <h3><span class="paso">1</span> ¿A quién metemos?</h3>
+      <div id="personas" class="personas"></div>
+
+      <h3><span class="paso">2</span> Marca su cabeza en la escena</h3>
+      <p class="nota">Arrastra un recuadro que incluya el pelo. El cuadrado discontinuo es lo que verá el modelo.</p>
+      <label class="campo">Contexto del recorte
+        <input id="contexto" type="range" min="1.6" max="4" step="0.1">
+        <output id="contexto-val"></output>
+      </label>
+      <label class="campo" title="El recorte se gira para que al modelo le llegue la cabeza derecha, y luego se deshace el giro">Cabeza
+        <select id="rotacion">
+          <option value="0">derecha</option>
+          <option value="180">boca abajo</option>
+          <option value="90">tumbada, coronilla a la izquierda</option>
+          <option value="270">tumbada, coronilla a la derecha</option>
+        </select>
+      </label>
+
+      <h3><span class="paso">3</span> Genera candidatos</h3>
+      <div class="fila">
+        <select id="cara-modelo" class="modelo" title="Modelo"></select>
+        <select id="cara-tamano" title="Resolución"></select>
+        <label class="mini" title="Número de candidatos">×<input id="cara-n" type="number" min="1" max="4" value="3"></label>
+        <button id="btn-generar" class="primario">Generar</button>
+      </div>
+      <div id="cara-estimacion" class="nota"></div>
+      <div id="cara-candidatos" class="tira"></div>
+      <div id="cara-mas" class="fila" hidden>
+        <button id="btn-mas">2 más</button>
+        <button id="btn-mas-pro">2 más con Pro</button>
+      </div>
+
+      <h3><span class="paso">4</span> Ajusta y acepta</h3>
+      <label class="campo">Tamaño de la máscara
+        <input id="escala" type="range" min="0.9" max="2" step="0.05">
+        <output id="escala-val"></output>
+      </label>
+      <label class="campo">Difuminado del borde
+        <input id="difuminado" type="range" min="0.05" max="0.7" step="0.05">
+        <output id="difuminado-val"></output>
+      </label>
+      <div class="fila">
+        <label class="check"><input id="alinear" type="checkbox" checked> Alinear</label>
+        <label class="check"><input id="color" type="checkbox" checked> Igualar color</label>
+        <label class="check" title="Añade a la máscara lo que el modelo cambió pegado a la cabeza, como una melena o una coleta"><input id="auto" type="checkbox" checked> Incluir pelo largo</label>
+      </div>
+      <div id="info-proceso" class="nota"></div>
+      <button id="btn-aceptar" class="primario ancho" disabled>Aceptar esta cara</button>
+
+      <h3>Capas <small>(la primera queda delante)</small></h3>
+      <ul id="capas" class="capas"></ul>
+    </div>
+
+    <div id="pestana-avatares" class="pestana" hidden>
+      <p class="nota">Un avatar por persona, ya en el estilo de la postal. Luego se manda como referencia al meter su cara, junto a sus fotos.</p>
+      <div class="fila">
+        <select id="av-modelo" class="modelo" title="Modelo"></select>
+        <select id="av-tamano" title="Resolución"></select>
+        <label class="mini" title="Número de candidatos">×<input id="av-n" type="number" min="1" max="4" value="3"></label>
+      </div>
+      <label class="campo">Copiar el estilo del avatar de <select id="av-ref"></select></label>
+      <button id="btn-av-faltan" class="ancho">Generar los que faltan</button>
+      <div id="avatares" class="avatares"></div>
+    </div>
+
+    <div id="pestana-escena" class="pestana" hidden>
+      <label class="campo col">Estilo (se usa en avatares y escena)<textarea id="estilo" rows="3"></textarea></label>
+      <label class="campo col">Descripción de la escena<textarea id="descripcion" rows="6"></textarea></label>
+      <p class="nota">Las fichas de cada persona (personas/&lt;nombre&gt;/ficha.txt) se añaden solas para que los figurantes ya se parezcan.</p>
+      <div class="fila">
+        <select id="es-modelo" class="modelo" title="Modelo"></select>
+        <select id="es-tamano" title="Resolución"></select>
+        <select id="es-aspecto" title="Proporción"></select>
+        <label class="mini" title="Número de candidatos">×<input id="es-n" type="number" min="1" max="4" value="2"></label>
+      </div>
+      <div class="fila">
+        <button id="btn-guardar-textos">Guardar textos</button>
+        <button id="btn-escena" class="primario">Generar escenas</button>
+      </div>
+      <div id="es-estimacion" class="nota"></div>
+      <div id="es-candidatos" class="tira grande"></div>
+      <button id="btn-usar-escena" class="primario ancho" disabled>Usar esta escena</button>
+      <h3>…o usa una tuya</h3>
+      <input id="subir-escena" type="file" accept="image/*">
+      <div id="escenas-guardadas" class="tira grande"></div>
+    </div>
+  </aside>
+</main>
+<div id="aviso" class="aviso" hidden></div>
+<div id="cargando" class="cargando" hidden><div class="spinner"></div><span id="cargando-texto"></span></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
