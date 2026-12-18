@@ -1,11 +1,13 @@
 """Pessebre catalán: figuritas de barro con nuestras caras y el fondo (decorado sin figuras).
 
+  .venv/bin/python herramientas/pessebre.py preparar                                   gratis, para empezar uno nuevo
   .venv/bin/python herramientas/pessebre.py figuritas <n_nb21> <n_pro> [persona ...]   de pago
   .venv/bin/python herramientas/pessebre.py fondo <n_pro>                              de pago
   .venv/bin/python herramientas/pessebre.py elegir_figuritas '<json {persona: n}>'     gratis
   .venv/bin/python herramientas/pessebre.py elegir_fondo <trabajo> <n>                 gratis
 
-El reparto (papel y descripción de cada uno) está en trabajo/pessebre/reparto.json.
+El reparto (quién hace cada papel y su descripción) está en trabajo/pessebre/reparto.json.
+`preparar` lo copia de ejemplo_pessebre/, con el montaje y el fondo, sin sobrescribir nada.
 Lo elegido va a pessebre/ y cada versión a versiones/pessebre/.
 """
 
@@ -26,12 +28,13 @@ from postal import imagen  # noqa: E402
 from postal.ajustes import Rutas, cargar_ajustes, clave_api  # noqa: E402
 from postal.motores import MotorGemini, Peticion  # noqa: E402
 from postal.proyecto import listar_personas  # noqa: E402
+import datos_pessebre  # noqa: E402
 
 NB, PRO = "gemini-nano-banana-2.1", "gemini-3-pro-image"
 rutas = Rutas(PROYECTO)
-DATOS = PROYECTO / "trabajo" / "pessebre"
+DATOS = datos_pessebre.DATOS
 PESSEBRE = PROYECTO / "pessebre"
-REPARTO = json.loads((DATOS / "reparto.json").read_text())
+REPARTO: dict = {}  # {persona: el papel que hace}; se lee de trabajo/pessebre/reparto.json al arrancar
 
 PROMPT_FIGURITA = (
     "Create a photo of one single hand-painted clay figurine for a traditional Catalan nativity scene (pessebre), in the "
@@ -39,11 +42,12 @@ PROMPT_FIGURITA = (
     "hand-painted colours and visible brush strokes, standing on a small irregular base covered in green moss. "
     "The figurine depicts the person in the reference images as {descripcion}. "
     "Its face must be clearly recognisable as this person: same face shape, eyes, nose, smile, hairstyle and hair colour, "
-    "and glasses or beard if they have them. Notes about this person: {ficha}. "
-    "Reference images: {refs}. Use the cartoon portrait only for likeness, never for the art style. "
+    "and glasses or beard if they have them.{ficha} "
+    "Reference images: {refs}.{nota_avatar} "
     "Product photograph on a seamless pure white background, soft even studio light, sharp focus, the whole figurine "
     "visible with a generous white margin around it and no other objects."
 )
+NOTA_AVATAR = " Use the cartoon portrait only for likeness, never for the art style."  # solo si la persona tiene avatar
 PROMPT_FONDO = (
     "A photograph of a handmade traditional Catalan pessebre (nativity scene) set built on a large table, WITHOUT any human "
     "figurines yet: in the centre a rustic stable made of cork bark with an empty wooden manger full of straw, a clay ox and "
@@ -97,8 +101,25 @@ def hojas(filas: list[list[tuple[Image.Image, str]]], nombre: str, lado: int = 2
     return rutas_hojas
 
 
+def comprobar_gente(gente: dict, quienes: list[str]) -> None:
+    """Antes de gastar: que cada persona tenga papel, carpeta en personas/ y alguna foto."""
+    if not quienes:
+        sys.exit("No hay nadie en el reparto: pon el nombre de cada persona en «persona» de su papel, en trabajo/pessebre/reparto.json")
+    errores = []
+    for pid in quienes:
+        if pid not in REPARTO:
+            errores.append(f"{pid} no tiene papel en trabajo/pessebre/reparto.json")
+        elif pid not in gente:
+            errores.append(f"{pid} no tiene carpeta en personas/ (el nombre de la carpeta y el de «persona» deben coincidir)")
+        elif not gente[pid].fotos:
+            errores.append(f"personas/{pid}/ no tiene fotos")
+    if errores:
+        sys.exit("\n".join(errores + [f"Carpetas en personas/: {', '.join(gente) or 'ninguna'}"]))
+
+
 def figuritas(n_nb: int, n_pro: int, solo: list[str]) -> None:
     gente = personas()
+    comprobar_gente(gente, solo or list(REPARTO))
     m = motor()
     lote_ruta = DATOS / "figuritas_lote.json"
     lote = json.loads(lote_ruta.read_text()) if lote_ruta.exists() else {}
@@ -106,10 +127,15 @@ def figuritas(n_nb: int, n_pro: int, solo: list[str]) -> None:
     def una(pid: str) -> tuple[str, str]:
         p, papel = gente[pid], REPARTO[pid]
         fotos = p.fotos[:2]
-        refs = [imagen.reducir(imagen.abrir(f), 1536) for f in fotos] + [imagen.abrir(p.avatar)]
+        refs = [imagen.reducir(imagen.abrir(f), 1536) for f in fotos]
         texto_refs = (f"image 1 is a real photo of them" if len(fotos) == 1 else f"images 1 to {len(fotos)} are real photos of them")
-        texto_refs += f"; image {len(fotos) + 1} is a cartoon portrait of the same person"
-        prompt = PROMPT_FIGURITA.format(descripcion=papel["descripcion"], ficha=p.ficha, refs=texto_refs)
+        nota_avatar = ""
+        if p.avatar:  # el avatar del editor ayuda al parecido, pero no hace falta
+            refs.append(imagen.abrir(p.avatar))
+            texto_refs += f"; image {len(fotos) + 1} is a cartoon portrait of the same person"
+            nota_avatar = NOTA_AVATAR
+        ficha = f" Notes about this person: {p.ficha}." if p.ficha else ""  # ficha.txt es opcional
+        prompt = PROMPT_FIGURITA.format(descripcion=papel["descripcion"], ficha=ficha, refs=texto_refs, nota_avatar=nota_avatar)
         carpeta, tid = nuevo_trabajo("figuritas")
         modelos = [NB] * n_nb + [PRO] * n_pro
         t = time.time()
@@ -125,7 +151,7 @@ def figuritas(n_nb: int, n_pro: int, solo: list[str]) -> None:
             r.imagen.save(carpeta / f"cand_{k}.png")
             candidatos.append({"i": k, "modelo": mod, "archivo": f"trabajo/figuritas/{tid}/cand_{k}.png", "coste": round(r.coste, 4)})
         meta = {"id": tid, "persona": pid, "papel": papel["papel"], "prompt": prompt, "aspecto": papel["aspecto"],
-                "refs": [str(f.relative_to(PROYECTO)) for f in fotos] + [str(p.avatar.relative_to(PROYECTO))],
+                "refs": [str(f.relative_to(PROYECTO)) for f in fotos] + ([str(p.avatar.relative_to(PROYECTO))] if p.avatar else []),
                 "candidatos": candidatos, "fecha": datetime.now().isoformat(timespec="seconds")}
         (carpeta / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))
         ok = sum(1 for c in candidatos if c.get("archivo"))
@@ -142,8 +168,9 @@ def figuritas(n_nb: int, n_pro: int, solo: list[str]) -> None:
     for pid in solo or list(REPARTO):
         meta = json.loads((rutas.trabajo / "figuritas" / lote[pid] / "meta.json").read_text())
         p = gente[pid]
-        fila = [(ImageOps.fit(imagen.abrir(p.fotos[0]), (400, 400), centering=(0.5, 0.3)), f"{pid} · {meta['papel']}"),
-                (imagen.abrir(p.avatar), "avatar")]
+        fila = [(ImageOps.fit(imagen.abrir(p.fotos[0]), (400, 400), centering=(0.5, 0.3)), f"{pid} · {meta['papel']}")]
+        if p.avatar:
+            fila.append((imagen.abrir(p.avatar), "avatar"))
         for c in meta["candidatos"]:
             if c.get("archivo"):
                 fila.append((imagen.abrir(PROYECTO / c["archivo"]), f"#{c['i'] + 1} {'Pro' if c['modelo'] == PRO else 'NB2.1'}"))
@@ -218,9 +245,34 @@ def elegir_fondo(tid: str, n: int) -> None:
     print("fondo en pessebre/fondo.png · salida/pessebre_fondo.jpg")
 
 
+def preparar() -> None:
+    """Para un pessebre nuevo: el reparto, el montaje y el fondo de ejemplo. Nunca sobrescribe nada."""
+    rutas.crear()
+    DATOS.mkdir(parents=True, exist_ok=True)
+    PESSEBRE.mkdir(exist_ok=True)
+    for nombre in ("reparto.json", "montaje.json"):
+        destino = DATOS / nombre
+        if destino.exists():
+            print("ya estaba, no se toca:", destino.relative_to(PROYECTO))
+        else:
+            shutil.copyfile(datos_pessebre.EJEMPLO / nombre, destino)
+            print("copiado:", destino.relative_to(PROYECTO))
+    if (PESSEBRE / "fondo.png").exists():
+        print("ya estaba, no se toca: pessebre/fondo.png")
+    else:
+        imagen.abrir(datos_pessebre.EJEMPLO / "fondo.jpg").save(PESSEBRE / "fondo.png")
+        print("copiado: pessebre/fondo.png")
+    print("Ahora pon las fotos de cada persona en personas/<nombre>/ y su nombre en «persona» del papel que hace,\n"
+          "en trabajo/pessebre/reparto.json. Los pasos siguientes están en el README («El pessebre con otras caras»).")
+
+
 if __name__ == "__main__":
     orden = sys.argv[1] if len(sys.argv) > 1 else ""
-    if orden == "figuritas":
+    if orden in ("figuritas", "elegir_figuritas"):
+        REPARTO.update(datos_pessebre.reparto())
+    if orden == "preparar":
+        preparar()
+    elif orden == "figuritas":
         figuritas(int(sys.argv[2]), int(sys.argv[3]), sys.argv[4:])
     elif orden == "fondo":
         fondo(int(sys.argv[2]))

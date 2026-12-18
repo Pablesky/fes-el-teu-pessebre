@@ -1,0 +1,105 @@
+{
+ "nota": "Un papel por figura. «persona»: el nombre de la carpeta de quien lo hace en personas/ (vacío: ese papel no sale). «descripcion» va tal cual en el prompt de la figurita (en inglés): adáptala a quien lo haga si hace falta. «alto_mm»: alto de la figura en los recortables (de pie, unos 100); «alto_postal_mm», si está, el de la postal. «aspecto»: forma de la foto de la figurita. «textos»: los de los recortables.",
+ "textos": {
+  "titulo_recortables": "Pessebre retallable · Nadal 2026",
+  "instrucciones": [
+   "Imprimeix a mida real (100 %, sense ajustar a la pàgina), millor en cartolina.",
+   "Retalla per la línia contínua i doblega cap enrere per la línia de punts perquè la figura s'aguanti dreta."
+  ],
+  "pie_fondo": "Fons del pessebre · Nadal 2026 · retalla per la vora de la foto"
+ },
+ "papeles": {
+  "caganer": {
+   "persona": "",
+   "papel": "Caganer",
+   "aspecto": "1:1",
+   "alto_mm": 72,
+   "descripcion": "the caganer, the traditional cheeky figure of Catalan nativity scenes: a peasant crouching down with his trousers lowered to his knees in the classic humorous pose, seen from the side so nothing explicit shows, wearing the red Catalan barretina cap, a white shirt, a red sash and dark trousers, looking back over his shoulder with a mischievous grin, with a small brown swirl on the ground behind him as in the traditional figure"
+  },
+  "nen_jesus": {
+   "persona": "",
+   "papel": "Nen Jesús",
+   "aspecto": "4:3",
+   "alto_mm": 52,
+   "alto_postal_mm": 72,
+   "descripcion": "the baby Jesus: a chubby newborn baby wrapped in white swaddling cloth lying in a small wooden manger full of straw, with open arms, but with this adult person's face for a funny effect"
+  },
+  "mare_de_deu": {
+   "persona": "",
+   "papel": "Mare de Déu",
+   "aspecto": "3:4",
+   "alto_mm": 80,
+   "descripcion": "the Virgin Mary kneeling in prayer with her hands together, wearing a long light-blue mantle over a rose-red dress and a soft white veil set far back so that her own hair stays visible"
+  },
+  "sant_josep": {
+   "persona": "",
+   "papel": "Sant Josep",
+   "aspecto": "3:4",
+   "alto_mm": 100,
+   "descripcion": "Saint Joseph standing, wearing a brown tunic and an ochre cloak and holding a tall wooden staff"
+  },
+  "reina_melcior": {
+   "persona": "",
+   "papel": "Reina Melcior",
+   "aspecto": "3:4",
+   "alto_mm": 105,
+   "descripcion": "Queen Melchior, one of the Three Wise Queens: a regal queen in a rich red and gold royal robe with an ermine-trimmed cape and a golden crown, holding an ornate golden chest full of gold as her gift"
+  },
+  "reina_gaspar": {
+   "persona": "",
+   "papel": "Reina Gaspar",
+   "aspecto": "3:4",
+   "alto_mm": 105,
+   "descripcion": "Queen Caspar, one of the Three Wise Queens: a regal queen in an emerald-green and gold royal robe with a cape and a golden crown, holding a golden censer of frankincense with a little smoke curling out"
+  },
+  "reina_baltasar": {
+   "persona": "",
+   "papel": "Reina Baltasar",
+   "aspecto": "3:4",
+   "alto_mm": 105,
+   "descripcion": "Queen Balthazar, one of the Three Wise Queens: a regal queen in a deep purple and gold royal robe with a cape and a jewelled crown, holding an ornate jar of myrrh"
+  },
+  "angel": {
+   "persona": "",
+   "papel": "Àngel",
+   "aspecto": "3:4",
+   "alto_mm": 104,
+   "descripcion": "the announcing angel: a cheerful angel with white feathered wings, a golden halo and a long white robe with gold trim, holding a scroll banner that reads 'Glòria'"
+  },
+  "pastor_xai": {
+   "persona": "",
+   "papel": "Pastor amb el xai",
+   "aspecto": "3:4",
+   "alto_mm": 100,
+   "descripcion": "a shepherd carrying a white lamb across his shoulders, wearing a sheepskin vest over a simple tunic and leather sandals, holding a shepherd's crook"
+  },
+  "pastor_tesi": {
+   "persona": "",
+   "papel": "Pastor amb la tesi",
+   "aspecto": "3:4",
+   "alto_mm": 104,
+   "descripcion": "a young shepherd in a simple tunic and sheepskin vest, wearing a small black graduation cap, proudly holding up as his gift a thick bound PhD thesis"
+  },
+  "bugadera": {
+   "persona": "",
+   "papel": "Bugadera",
+   "aspecto": "1:1",
+   "alto_mm": 72,
+   "descripcion": "the washerwoman (bugadera) kneeling by the river, scrubbing a white sheet on a wooden washboard with her sleeves rolled up, a wicker basket of laundry beside her"
+  },
+  "pescador": {
+   "persona": "",
+   "papel": "Pescador",
+   "aspecto": "3:4",
+   "alto_mm": 88,
+   "descripcion": "a fisherman sitting on a rock with a fishing rod, proudly showing the small silver fish he has just caught, wearing a striped shirt and rolled-up trousers, bareheaded"
+  },
+  "castanyera": {
+   "persona": "",
+   "papel": "Castanyera",
+   "aspecto": "3:4",
+   "alto_mm": 100,
+   "descripcion": "the chestnut seller (castanyera): an old-fashioned street vendor with a dark shawl and an apron, roasting chestnuts in a small iron pan over a little brazier and holding a paper cone of chestnuts"
+  }
+ }
+}

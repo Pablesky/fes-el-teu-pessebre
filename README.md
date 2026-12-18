@@ -95,10 +95,14 @@ Se lanzan desde la carpeta del proyecto, por ejemplo `.venv/bin/python herramien
 
 ## El pessebre
 
-Las mismas 13 personas como figuritas de barro de un pessebre catalán. El reparto de papeles está en `trabajo/pessebre/reparto.json`.
+Las mismas 13 personas como figuritas de barro de un pessebre catalán. Los datos están en `trabajo/pessebre/` y van por papeles (caganer, Mare de Déu, reines…), no por personas:
+
+- `reparto.json`: quién hace cada papel (`persona`, el nombre de su carpeta en `personas/`), la descripción que va en el prompt, el alto de la figura y los textos de los recortables.
+- `montaje.json`: dónde va cada papel en la postal y en qué hoja y fila de los recortables.
 
 | Paso | Para qué |
 |---|---|
+| `pessebre.py preparar` | Para empezar uno nuevo: copia el reparto, el montaje y el fondo de `ejemplo_pessebre/`, sin sobrescribir nada (gratis) |
 | `pessebre.py figuritas 2 1` | Tres candidatas de figurita por persona (de pago, unos 0,23 $ por persona) |
 | `pessebre.py fondo 3` | El decorado sin figuras, con Pro a 4K (de pago, unos 0,25 $ cada uno) |
 | `pessebre.py elegir_figuritas '{"Pablo": 3, ...}'` y `pessebre.py elegir_fondo <trabajo> <n>` | Dejan lo elegido en `pessebre/` (gratis) |
@@ -107,6 +111,20 @@ Las mismas 13 personas como figuritas de barro de un pessebre catalán. El repar
 | `montaje_pessebre.py componer` | Monta la postal según `trabajo/pessebre/montaje.json` (posición de cada figura; el tamaño sale de la perspectiva), iguala la luz con el barro de la escena y deja `salida/postal_pessebre.png`. Luego `felicitacion.py pessebre "Bon Nadal 2026" "des del GPI" ca` le pone la franja |
 
 La postal del pessebre no redibuja ninguna cara: cada figura es la figurita aprobada, recortada y colocada.
+
+### El pessebre con otras caras
+
+`ejemplo_pessebre/` trae los 13 papeles sin nadie asignado, su sitio en la postal y en los recortables, y el fondo (el decorado sin figuras). Solo hacen falta las fotos y una API key de Gemini; las figuritas cuestan unos 0,23 $ por persona.
+
+1. Entorno: `uv venv .venv --python 3.12 && uv pip install --python .venv -r requirements.txt`, y la clave en `.env` como `API_KEY=...`.
+2. `.venv/bin/python herramientas/pessebre.py preparar`
+3. Fotos en `personas/<Nombre>/`, como en «Preparar los datos». Un avatar del editor en `avatares/<Nombre>.png` ayuda al parecido, pero no hace falta.
+4. En `trabajo/pessebre/reparto.json`, el nombre de cada persona en `persona` del papel que hace (un papel vacío no sale) y vuestro grupo en `textos`. La `descripcion` es el prompt, en inglés: adaptadla si hace falta.
+5. `pessebre.py figuritas 2 1` (de pago). Mira `trabajo/pessebre/figuritas_hoja_*.jpg` y elige con `pessebre.py elegir_figuritas '{"Nombre": 3, ...}'`.
+6. `montaje_pessebre.py recortar` y `montaje_pessebre.py componer`, y mira `trabajo/pessebre/postal_montaje_vista.jpg`. Si una figura queda grande, pequeña o mal puesta, retoca su papel en `montaje.json` (`escala`, `x`, `y`, `espejo`, `luz`) y vuelve a componer.
+7. `felicitacion.py pessebre "Bon Nadal 2026" "des de ..." ca` deja la postal en `salida/postal_final_pessebre_ca.png`, y `montaje_pessebre.py hojas`, los recortables.
+
+Para más papeles, añádelos a `reparto.json` y dales sitio en `montaje.json`. Con otro fondo habría que medir de nuevo la perspectiva (`alto_de_pie` y `TERRACOTA_ESCENA` en `montaje_pessebre.py`). Las letras de los recortables y de la franja son de macOS; en otro sistema sale otra fuente.
 
 ## Salidas a mano
 
@@ -144,7 +162,7 @@ Si la API nueva de Gemini (Interactions) diera problemas, añade `"api_gemini": 
 
 - El servidor solo escucha en `127.0.0.1`: no es accesible desde la red.
 - Las fotos solo salen del ordenador en modo real, hacia la API de Google. En el tier de pago Google no usa ese contenido para mejorar sus productos.
-- `.gitignore` excluye `personas/`, avatares, escenas, trabajo, salida, versiones y `.env`.
+- `.gitignore` excluye `personas/`, avatares, escenas, trabajo, salida, versiones, las figuritas (`pessebre/`), `3dfigures/`, `ajustes.json` y `.env`. En el repositorio solo hay código, tests y `ejemplo_pessebre/`, que no lleva nombres y cuyo fondo no tiene a nadie.
 
 ## Código
 

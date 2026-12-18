@@ -1,0 +1,90 @@
+{
+ "nota": "Va por papeles (los de reparto.json). figuras: x, y son el centro y el pie de la peana en píxeles del fondo (5056x3392). El alto sale de la perspectiva en y (o en y_escala) por el alto relativo de cada figura; escala lo retoca. espejo: dar la vuelta. luz: más clara (>1) o más oscura (<1). hojas: los recortables, hoja a hoja y fila a fila.",
+ "hojas": [
+  [
+   [
+    "reina_melcior",
+    "reina_gaspar",
+    "reina_baltasar"
+   ],
+   [
+    "sant_josep",
+    "nen_jesus",
+    "mare_de_deu",
+    "caganer"
+   ]
+  ],
+  [
+   [
+    "angel",
+    "pastor_xai",
+    "pastor_tesi"
+   ],
+   [
+    "castanyera",
+    "pescador",
+    "bugadera"
+   ]
+  ]
+ ],
+ "figuras": {
+  "reina_baltasar": {
+   "x": 730,
+   "y": 1517,
+   "escala": 1.12
+  },
+  "pastor_xai": {
+   "x": 3905,
+   "y": 1826,
+   "escala": 1.12
+  },
+  "pastor_tesi": {
+   "x": 4382,
+   "y": 1966,
+   "escala": 1.12
+  },
+  "nen_jesus": {
+   "x": 2537,
+   "y": 2079,
+   "escala": 1.3
+  },
+  "reina_gaspar": {
+   "x": 478,
+   "y": 2219
+  },
+  "mare_de_deu": {
+   "x": 1966,
+   "y": 2219
+  },
+  "sant_josep": {
+   "x": 3118,
+   "y": 2247
+  },
+  "reina_melcior": {
+   "x": 927,
+   "y": 2416
+  },
+  "angel": {
+   "x": 1966,
+   "y": 960,
+   "y_escala": 2079
+  },
+  "bugadera": {
+   "x": 1573,
+   "y": 3034,
+   "espejo": true
+  },
+  "pescador": {
+   "x": 3905,
+   "y": 3118
+  },
+  "castanyera": {
+   "x": 4747,
+   "y": 3146
+  },
+  "caganer": {
+   "x": 365,
+   "y": 3160
+  }
+ }
+}

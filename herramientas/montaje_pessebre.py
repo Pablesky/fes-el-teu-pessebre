@@ -4,6 +4,8 @@
   .venv/bin/python herramientas/montaje_pessebre.py hojas                      recortables A4 y fondo A4/A3 → salida/*.pdf
   .venv/bin/python herramientas/montaje_pessebre.py componer                   la postal según trabajo/pessebre/montaje.json
 
+Quién hace cada papel, el alto de cada figura y los textos de los recortables están en trabajo/pessebre/reparto.json;
+dónde va cada papel en la postal y en las hojas, en montaje.json (ver datos_pessebre.py).
 Nada de esto llama a la API de Gemini. El recorte usa el modelo BiRefNet de rembg (local) si está instalado.
 """
 
@@ -20,11 +22,13 @@ from PIL import Image, ImageDraw, ImageOps
 PROYECTO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROYECTO))
 from postal import imagen  # noqa: E402
+import datos_pessebre  # noqa: E402
 
 PESSEBRE = PROYECTO / "pessebre"
-DATOS = PROYECTO / "trabajo" / "pessebre"
+DATOS = datos_pessebre.DATOS
 VERSIONES = PROYECTO / "versiones" / "pessebre"
-REPARTO = json.loads((DATOS / "reparto.json").read_text())
+REPARTO: dict = {}  # {persona: el papel que hace, con su alto en mm}; se lee de reparto.json al arrancar
+TEXTOS: dict = {}   # los textos de los recortables, también de reparto.json
 
 
 def marca() -> str:
@@ -192,7 +196,7 @@ def recortar(solo: list[str]) -> None:
         infos[pid] = info | {"tamano": list(recorte.size)}
         print(f"{pid:8s} {recorte.size} {info['metodo']} · huecos de fondo: {info['agujeros_de_fondo']}", flush=True)
     (destino / "recortes.json").write_text(json.dumps(infos, indent=1, ensure_ascii=False))
-    hoja_control(list(REPARTO))
+    hoja_control([p for p in REPARTO if (destino / f"{p}.png").exists()])
 
 
 def hoja_control(gente: list[str]) -> None:
@@ -227,16 +231,9 @@ def hoja_control(gente: list[str]) -> None:
 MM = 300 / 25.4  # píxeles por milímetro a 300 ppp
 A4 = (round(210 * MM), round(297 * MM))
 A4_APAISADO, A3_APAISADO = (A4[1], A4[0]), (round(420 * MM), round(297 * MM))
-# Alto de cada figura en mm (de la corona o la aureola a la peana), según la postura
-ALTOS_MM = {"Pablo": 72, "Jorge": 52, "Sigrid": 80, "Ismael": 100, "Maria": 105, "Lauren": 105, "Yawen": 105,
-            "Claudia": 104, "David": 100, "Alex": 104, "Laura": 72, "Oscar": 88, "Laia": 100}
-# Dos hojas: las reinas y la Sagrada Familia (con el caganer); el ángel, los pastores y los oficios
-HOJAS = [[["Maria", "Lauren", "Yawen"], ["Ismael", "Jorge", "Sigrid", "Pablo"]],
-         [["Claudia", "David", "Alex"], ["Laia", "Oscar", "Laura"]]]
+# El alto de cada figura en mm (de la corona o la aureola a la peana, según la postura) es "alto_mm" de su papel en
+# reparto.json, y el reparto en hojas y filas, "hojas" de montaje.json
 LINEA = (70, 70, 70)
-TITULO = "Pessebre retallable del GPI · Nadal 2026"
-INSTRUCCIONS = ["Imprimeix a mida real (100 %, sense ajustar a la pàgina), millor en cartolina.",
-                "Retalla per la línia contínua i doblega cap enrere per la línia de punts perquè la figura s'aguanti dreta."]
 
 
 def fuente_ttc(ruta: str, tam: int, estilo: str):
@@ -269,7 +266,7 @@ def pieza(pid: str, escala: float) -> Image.Image:
     rec = Image.open(PESSEBRE / "recortes" / f"{pid}.png")
     ys, xs = np.nonzero(np.asarray(rec)[:, :, 3] > 128)
     rec = rec.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
-    alto = round(ALTOS_MM[pid] * escala * MM)
+    alto = round(REPARTO[pid]["alto_mm"] * escala * MM)
     fig = rec.resize((round(rec.width * alto / rec.height), alto), Image.LANCZOS)
     margen, pestana, solape, r = round(2.5 * MM), round(15 * MM), round(6 * MM), round(3 * MM)
     # holgura de sobra: si la forma toca el borde del lienzo, el cierre morfológico rellena hasta el borde
@@ -314,19 +311,20 @@ def pieza(pid: str, escala: float) -> Image.Image:
 def paginas_recortables() -> tuple[list[Image.Image], float]:
     margen, cabecera, pie, hueco = round(8 * MM), round(15 * MM), round(13 * MM), round(4 * MM)
     ancho, alto = A4[0] - 2 * margen, A4[1] - 2 * margen - cabecera - pie
+    por_hojas = datos_pessebre.hojas(REPARTO)
     # la escala más grande (hasta 1) con la que cada fila cabe a lo ancho y cada hoja a lo alto
-    gente = [pid for hoja in HOJAS for fila in hoja for pid in fila]
+    gente = [pid for hoja in por_hojas for fila in hoja for pid in fila]
     for escala in np.arange(1.0, 0.7, -0.01):
         piezas = {pid: pieza(pid, escala) for pid in gente}
-        ancho_ok = all(sum(piezas[p].width for p in fila) + hueco * (len(fila) - 1) <= ancho for hoja in HOJAS for fila in hoja)
-        alto_ok = all(sum(max(piezas[p].height for p in fila) for fila in hoja) + hueco * (len(hoja) - 1) <= alto for hoja in HOJAS)
+        ancho_ok = all(sum(piezas[p].width for p in fila) + hueco * (len(fila) - 1) <= ancho for hoja in por_hojas for fila in hoja)
+        alto_ok = all(sum(max(piezas[p].height for p in fila) for fila in hoja) + hueco * (len(hoja) - 1) <= alto for hoja in por_hojas)
         if ancho_ok and alto_ok:
             break
     paginas = []
-    for n, filas in enumerate(HOJAS, 1):
+    for n, filas in enumerate(por_hojas, 1):
         pagina = Image.new("RGB", A4, "white")
         d = ImageDraw.Draw(pagina)
-        d.text((A4[0] / 2, margen + cabecera / 2), TITULO, font=letra_titulo(round(9 * MM)), anchor="mm", fill=(120, 30, 30))
+        d.text((A4[0] / 2, margen + cabecera / 2), TEXTOS["titulo_recortables"], font=letra_titulo(round(9 * MM)), anchor="mm", fill=(120, 30, 30))
         altos = [max(piezas[i].height for i in fila) for fila in filas]
         libre = (alto - sum(altos)) / (len(filas) + 1)
         y = margen + cabecera + libre
@@ -338,9 +336,9 @@ def paginas_recortables() -> tuple[list[Image.Image], float]:
                 pagina.paste(p, (round(x), round(y + h_fila - p.height)))
                 x += p.width + hueco
             y += h_fila + libre
-        for k, linea in enumerate(INSTRUCCIONS):
+        for k, linea in enumerate(TEXTOS["instrucciones"]):
             d.text((A4[0] / 2, A4[1] - margen - pie + round((3.5 + 4.6 * k) * MM)), linea, font=letra(round(2.9 * MM)), anchor="mm", fill=(90, 90, 90))
-        d.text((A4[0] - margen, A4[1] - margen), f"{n}/{len(HOJAS)}", font=letra(round(2.6 * MM)), anchor="rd", fill=(150, 150, 150))
+        d.text((A4[0] - margen, A4[1] - margen), f"{n}/{len(por_hojas)}", font=letra(round(2.6 * MM)), anchor="rd", fill=(150, 150, 150))
         paginas.append(pagina)
     return paginas, float(escala)
 
@@ -352,7 +350,7 @@ def pagina_fons(tamano: tuple[int, int]) -> Image.Image:
     pagina = Image.new("RGB", tamano, "white")
     x, y = (W - foto.width) // 2, margen + (H - 2 * margen - pie - foto.height) // 2
     pagina.paste(foto, (x, y))
-    ImageDraw.Draw(pagina).text((W / 2, y + foto.height + pie / 2 + round(1 * MM)), "Fons del pessebre del GPI · Nadal 2026 · retalla per la vora de la foto",
+    ImageDraw.Draw(pagina).text((W / 2, y + foto.height + pie / 2 + round(1 * MM)), TEXTOS["pie_fondo"],
                                 font=letra(round(2.9 * MM)), anchor="mm", fill=(110, 110, 110))
     return pagina
 
@@ -384,8 +382,10 @@ def hojas() -> None:
 
 # ---------------------------------------------------------------- postal
 
-# En la postal el Nen Jesús va algo más grande que en papel, para que se le vea la cara
-ALTO_POSTAL = ALTOS_MM | {"Jorge": 72}
+# En la postal cada figura mide "alto_postal_mm" de su papel si lo tiene (el Nen Jesús va algo más grande que en
+# papel, para que se le vea la cara); si no, "alto_mm".
+# La perspectiva (alto_de_pie) y las zonas de barro (TERRACOTA_ESCENA) están medidas en el fondo de ejemplo:
+# con otro fondo habría que medirlas de nuevo.
 ESCALA_FONDO = 5056 / 1800  # las medidas de perspectiva se tomaron en una vista de 1800 px de ancho
 # Partes de barro de la escena (pozo y casitas de delante), para igualar la luz con las peanas
 TERRACOTA_ESCENA = [(1250, 1798, 1573, 2163), (4817, 2079, 5056, 2388), (0, 2331, 169, 2697)]
@@ -428,8 +428,12 @@ def ganancia_luz(fondo_u8: np.ndarray, gente: list[str]) -> np.ndarray:
 def componer() -> None:
     fondo_u8 = np.asarray(Image.open(PESSEBRE / "fondo.png").convert("RGB"))
     H, W = fondo_u8.shape[:2]
-    montaje = json.loads((DATOS / "montaje.json").read_text())
-    figuras = montaje["figuras"]
+    figuras = datos_pessebre.figuras(REPARTO)
+    for pid in [p for p in figuras if not (PESSEBRE / "recortes" / f"{p}.png").exists()]:
+        print(f"aviso: {pid} todavía no tiene recorte (montaje_pessebre.py recortar) y no sale en la postal")
+        del figuras[pid]
+    if not figuras:
+        sys.exit("No hay ninguna figura que poner en la postal")
     ganancia = ganancia_luz(fondo_u8, list(figuras))
     print("ganancia de luz (R, G, B):", np.round(ganancia, 3))
     lienzo = fondo_u8.astype(np.float32)
@@ -438,7 +442,7 @@ def componer() -> None:
         rec = Image.open(PESSEBRE / "recortes" / f"{pid}.png")
         ys, xs = np.nonzero(np.asarray(rec)[:, :, 3] > 128)
         rec = rec.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
-        alto = round(ALTO_POSTAL[pid] / 100 * alto_de_pie(c.get("y_escala", c["y"])) * c.get("escala", 1.0))
+        alto = round(REPARTO[pid]["alto_postal_mm"] / 100 * alto_de_pie(c.get("y_escala", c["y"])) * c.get("escala", 1.0))
         fig = rec.resize((round(rec.width * alto / rec.height), alto), Image.LANCZOS)
         if c.get("espejo"):
             fig = ImageOps.mirror(fig)
@@ -476,6 +480,7 @@ def componer() -> None:
     postal.save(version / f"postal_pessebre_{m}.png")
     postal.save(version / f"postal_pessebre_{m}.jpg", quality=93)
     shutil.copyfile(DATOS / "montaje.json", version / f"postal_pessebre_{m}_montaje.json")
+    shutil.copyfile(DATOS / "reparto.json", version / f"postal_pessebre_{m}_reparto.json")
     shutil.copyfile(version / f"postal_pessebre_{m}.png", PROYECTO / "salida" / "postal_pessebre.png")
     shutil.copyfile(version / f"postal_pessebre_{m}.jpg", PROYECTO / "salida" / "postal_pessebre.jpg")
     print("salida/postal_pessebre.png", postal.size, "· versión:", (version / f"postal_pessebre_{m}.png").relative_to(PROYECTO))
@@ -483,6 +488,9 @@ def componer() -> None:
 
 if __name__ == "__main__":
     orden = sys.argv[1] if len(sys.argv) > 1 else ""
+    if orden in ("recortar", "hojas", "componer"):
+        REPARTO.update(datos_pessebre.reparto())
+        TEXTOS.update(datos_pessebre.textos())
     if orden == "recortar":
         recortar(sys.argv[2:])
     elif orden == "hojas":
