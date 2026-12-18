@@ -1,6 +1,7 @@
 """Pessebre catalán: figuritas de barro con nuestras caras y el fondo (decorado sin figuras).
 
   .venv/bin/python herramientas/pessebre.py preparar                                   gratis, para empezar uno nuevo
+  .venv/bin/python herramientas/pessebre.py prompts                                    gratis: textos para el chat de Gemini
   .venv/bin/python herramientas/pessebre.py figuritas <n_nb21> <n_pro> [persona ...]   de pago
   .venv/bin/python herramientas/pessebre.py fondo <n_pro>                              de pago
   .venv/bin/python herramientas/pessebre.py elegir_figuritas '<json {persona: n}>'     gratis
@@ -245,6 +246,33 @@ def elegir_fondo(tid: str, n: int) -> None:
     print("fondo en pessebre/fondo.png · salida/pessebre_fondo.jpg")
 
 
+def texto_chat(papel: dict, ficha: str = "") -> str:
+    """El prompt de la figurita para pegarlo en el chat de Gemini junto a 1 o 2 fotos (sin API de pago)."""
+    a, b = (int(v) for v in papel["aspecto"].split(":"))
+    forma = "Square" if a == b else ("Horizontal" if a > b else "Vertical")
+    texto = PROMPT_FIGURITA.format(descripcion=papel["descripcion"], ficha=f" Notes about this person: {ficha}." if ficha else "",
+                                   refs="the photos attached to this message are real photos of this person", nota_avatar="")
+    return f"{texto} {forma} image, {papel['aspecto']} aspect ratio."
+
+
+def prompts() -> None:
+    """Sin API de pago: el texto de cada persona para hacer su figurita en el chat de Gemini, arrastrando sus fotos."""
+    if not REPARTO:
+        sys.exit("No hay nadie en el reparto: pon el nombre de cada persona en «persona» de su papel, en trabajo/pessebre/reparto.json")
+    gente = personas()
+    (PESSEBRE / "figuritas").mkdir(parents=True, exist_ok=True)
+    partes = ["# Figuritas en el chat de Gemini", "",
+              "Para cada persona: abre un chat nuevo en Gemini (gemini.google.com o la app), arrastra 1 o 2 fotos suyas, "
+              "pega su texto y envía. Si no se parece, pide otra. Descarga la que más os guste y guárdala en "
+              "`pessebre/figuritas/` con el nombre que pone en su apartado (vale .png o .jpg).", ""]
+    for pid, papel in REPARTO.items():
+        partes += [f"## {pid} · {papel['papel']}", "", f"Guárdala como `pessebre/figuritas/{pid}.png`", "",
+                   "```text", texto_chat(papel, gente[pid].ficha if pid in gente else ""), "```", ""]
+    ruta = DATOS / "prompts.md"
+    ruta.write_text("\n".join(partes), encoding="utf-8")
+    print(f"{len(REPARTO)} textos en {ruta.relative_to(PROYECTO)}")
+
+
 def preparar() -> None:
     """Para un pessebre nuevo: el reparto, el montaje y el fondo de ejemplo. Nunca sobrescribe nada."""
     rutas.crear()
@@ -268,10 +296,12 @@ def preparar() -> None:
 
 if __name__ == "__main__":
     orden = sys.argv[1] if len(sys.argv) > 1 else ""
-    if orden in ("figuritas", "elegir_figuritas"):
+    if orden in ("figuritas", "elegir_figuritas", "prompts"):
         REPARTO.update(datos_pessebre.reparto())
     if orden == "preparar":
         preparar()
+    elif orden == "prompts":
+        prompts()
     elif orden == "figuritas":
         figuritas(int(sys.argv[2]), int(sys.argv[3]), sys.argv[4:])
     elif orden == "fondo":

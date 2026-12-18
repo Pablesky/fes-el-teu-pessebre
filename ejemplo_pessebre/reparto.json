@@ -9,20 +9,13 @@
   "pie_fondo": "Fons del pessebre · Nadal 2026 · retalla per la vora de la foto"
  },
  "papeles": {
-  "caganer": {
-   "persona": "",
-   "papel": "Caganer",
-   "aspecto": "1:1",
-   "alto_mm": 72,
-   "descripcion": "the caganer, the traditional cheeky figure of Catalan nativity scenes: a peasant crouching down with his trousers lowered to his knees in the classic humorous pose, seen from the side so nothing explicit shows, wearing the red Catalan barretina cap, a white shirt, a red sash and dark trousers, looking back over his shoulder with a mischievous grin, with a small brown swirl on the ground behind him as in the traditional figure"
-  },
   "nen_jesus": {
    "persona": "",
    "papel": "Nen Jesús",
    "aspecto": "4:3",
    "alto_mm": 52,
    "alto_postal_mm": 72,
-   "descripcion": "the baby Jesus: a chubby newborn baby wrapped in white swaddling cloth lying in a small wooden manger full of straw, with open arms, but with this adult person's face for a funny effect"
+   "descripcion": "the baby Jesus: a chubby newborn baby wrapped in white swaddling cloth lying in a small wooden manger full of straw, with open arms, with this person's own face, even if they are an adult (it is a funny effect)"
   },
   "mare_de_deu": {
    "persona": "",
@@ -73,12 +66,12 @@
    "alto_mm": 100,
    "descripcion": "a shepherd carrying a white lamb across his shoulders, wearing a sheepskin vest over a simple tunic and leather sandals, holding a shepherd's crook"
   },
-  "pastor_tesi": {
+  "pastor_flauta": {
    "persona": "",
-   "papel": "Pastor amb la tesi",
+   "papel": "Pastor amb la flauta",
    "aspecto": "3:4",
    "alto_mm": 104,
-   "descripcion": "a young shepherd in a simple tunic and sheepskin vest, wearing a small black graduation cap, proudly holding up as his gift a thick bound PhD thesis"
+   "descripcion": "a young shepherd in a simple tunic and sheepskin vest, standing and playing a small wooden flute, with a cloth bag over his shoulder"
   },
   "bugadera": {
    "persona": "",
@@ -100,6 +93,13 @@
    "aspecto": "3:4",
    "alto_mm": 100,
    "descripcion": "the chestnut seller (castanyera): an old-fashioned street vendor with a dark shawl and an apron, roasting chestnuts in a small iron pan over a little brazier and holding a paper cone of chestnuts"
+  },
+  "caganer": {
+   "persona": "",
+   "papel": "Caganer",
+   "aspecto": "1:1",
+   "alto_mm": 72,
+   "descripcion": "the caganer, the traditional cheeky figure of Catalan nativity scenes: a peasant crouching down with his trousers lowered to his knees in the classic humorous pose, seen from the side so nothing explicit shows, wearing the red Catalan barretina cap, a white shirt, a red sash and dark trousers, looking back over his shoulder with a mischievous grin, with a small brown swirl on the ground behind him as in the traditional figure"
   }
  }
 }

@@ -182,13 +182,25 @@ def segmentar_grabcut(rgb, dist, croma, sombra, suelo_claro) -> np.ndarray:
     return cv2.resize(fig_s, (w, h), interpolation=cv2.INTER_LINEAR) > 0.5
 
 
+def ruta_figurita(pid: str) -> Path | None:
+    """pessebre/figuritas/<persona>.png, o .jpg/.jpeg/.webp si se descargó del chat de Gemini."""
+    for ext in (".png", ".jpg", ".jpeg", ".webp"):
+        if (ruta := PESSEBRE / "figuritas" / f"{pid}{ext}").exists():
+            return ruta
+    return None
+
+
 def recortar(solo: list[str]) -> None:
     destino = PESSEBRE / "recortes"
     destino.mkdir(parents=True, exist_ok=True)
     m = marca()
     infos = json.loads((destino / "recortes.json").read_text()) if (destino / "recortes.json").exists() else {}
     for pid in solo or list(REPARTO):
-        recorte, info = recortar_figurita(PESSEBRE / "figuritas" / f"{pid}.png")
+        ruta = ruta_figurita(pid)
+        if ruta is None:
+            print(f"aviso: falta la figurita de {pid} (pessebre/figuritas/{pid}.png o .jpg); no se recorta", flush=True)
+            continue
+        recorte, info = recortar_figurita(ruta)
         recorte.save(destino / f"{pid}.png")
         version = VERSIONES / "recortes" / pid
         version.mkdir(parents=True, exist_ok=True)
