@@ -1,58 +1,58 @@
 # Fes el teu pessebre
 
-Un pessebre de figuritas de barro con las caras de tu familia o de tu grupo, para hacer una postal de Navidad y unas figuras recortables. Así quedó el nuestro, el del GPI:
+Un pessebre de figuretes de fang amb les cares de la teva família o del teu grup, per fer-ne una postal de Nadal i unes figures retallables. Així va quedar el nostre, el del GPI:
 
 ![El pessebre del GPI, Nadal 2026](ejemplo_pessebre/gpi/postal.jpg)
 
-## Cómo funciona
+## Com funciona
 
-1. **Las figuritas.** Gemini (Nano Banana Pro) convierte una o dos fotos de cada persona en una figurita de barro. Hay 13 papeles: Nen Jesús, Mare de Déu, Sant Josep, tres reines, àngel, dos pastors, bugadera, pescador, castanyera y caganer. Los que no uséis no salen.
-2. **La postal y los recortables.** El programa quita el fondo a cada figurita, la coloca en su sitio del pessebre con su tamaño y su luz, y prepara los PDF para imprimir. Es gratis y se hace en tu ordenador.
+1. **Les figuretes.** Gemini (Nano Banana Pro) converteix una o dues fotos de cada persona en una figureta de fang. Hi ha 13 papers: Nen Jesús, Mare de Déu, Sant Josep, tres reines, àngel, dos pastors, bugadera, pescador, castanyera i caganer. Els que no feu servir no surten.
+2. **La postal i els retallables.** El programa treu el fons de cada figureta, la col·loca al seu lloc del pessebre amb la mida i la llum que toquen, i prepara els PDF per imprimir. És gratuït i es fa al teu ordinador.
 
-## 1. Las figuritas, gratis, en el chat de Gemini
+## 1. Les figuretes, de franc, al xat de Gemini
 
-No hace falta API de pago: abre [figuritas_con_gemini.md](figuritas_con_gemini.md), arrastra al chat de Gemini 1 o 2 fotos de la persona, pega el texto de su papel y descarga la figurita. Se puede hacer desde el móvil. Guárdalas con el nombre de cada persona (`Anna.png`, `Pau.jpg`…).
+No cal cap API de pagament: obre [figuretes_amb_gemini.md](figuretes_amb_gemini.md), arrossega al xat de Gemini una o dues fotos de la persona, enganxa el text del seu paper i descarrega la figureta. Es pot fer des del mòbil. Desa-les amb el nom de cada persona (`Anna.png`, `Pau.jpg`…).
 
-Si tenéis API de pago de Gemini, el programa también las hace solo, a unos 0,23 $ por persona.
+Si teniu l'API de pagament de Gemini, el programa també les fa tot sol, per uns 0,23 $ per persona.
 
-## 2. La postal y los recortables
+## 2. La postal i els retallables
 
-### Con un agente (lo más fácil)
+### Amb un agent (el més fàcil)
 
-1. Descarga el repo (botón **Code → Download ZIP**, o `git clone`).
-2. Ábrelo con Claude Code (o Codex, Cursor…).
-3. Dile: «Quiero hacer el pessebre con mi familia».
+1. Descarrega el repositori (botó **Code → Download ZIP**, o `git clone`).
+2. Obre'l amb Claude Code (o Codex, Cursor…).
+3. Digues-li: «Vull fer el pessebre amb la meva família».
 
-Te preguntará quién hace cada papel, te dará los textos para Gemini con vuestros nombres, recogerá las figuritas que le arrastres y hará la postal y los recortables. Si tenéis API de pago, puede hacer él las figuritas, avisando antes de gastar. Sigue [AGENTS.md](AGENTS.md).
+Et preguntarà qui fa cada paper, et donarà els textos per a Gemini amb els vostres noms, recollirà les figuretes que li arrosseguis i farà la postal i els retallables. Si teniu l'API de pagament, pot fer ell les figuretes, avisant abans de gastar. Segueix [AGENTS.md](AGENTS.md).
 
-### A mano
+### A mà
 
-Los comandos, desde la carpeta del repo. En Windows, `.venv\Scripts\python` en vez de `.venv/bin/python`.
+Les ordres, des de la carpeta del repositori. A Windows, `.venv\Scripts\python` en lloc de `.venv/bin/python`.
 
-1. Instala [uv](https://docs.astral.sh/uv/) y luego: `uv venv .venv --python 3.12` y `uv pip install --python .venv -r requirements.txt`.
+1. Instal·la [uv](https://docs.astral.sh/uv/) i després: `uv venv .venv --python 3.12` i `uv pip install --python .venv -r requirements.txt`.
 2. `.venv/bin/python herramientas/pessebre.py preparar`
-3. En `trabajo/pessebre/reparto.json`, escribe en `persona` el nombre de quien hace cada papel (el mismo que el de su figurita) y cambia los `textos` de los recortables.
-4. Las figuritas, en `pessebre/figuritas/<Nombre>.png` (o `.jpg`):
-   - Del chat de Gemini: guárdalas ahí. `.venv/bin/python herramientas/pessebre.py prompts` te da los textos con vuestros nombres.
-   - Con API de pago: pon la clave en un fichero `.env` (`API_KEY=...`) y 2-4 fotos de cada persona en `personas/<Nombre>/`, lanza `.venv/bin/python herramientas/pessebre.py figuritas 2 1`, mira `trabajo/pessebre/figuritas_hoja_*.jpg` y elige: `.venv/bin/python herramientas/pessebre.py elegir_figuritas '{"Anna": 3, "Pau": 1}'`.
-5. `.venv/bin/python herramientas/montaje_pessebre.py recortar` (la primera vez descarga el modelo de recorte, de casi 1 GB).
-6. `.venv/bin/python herramientas/montaje_pessebre.py componer` y mira `trabajo/pessebre/postal_montaje_vista.jpg`. Si una figura queda grande, pequeña o mal puesta, retoca su papel en `trabajo/pessebre/montaje.json` (`x`, `y`, `escala`, `espejo`, `luz`) y vuelve a componer.
-7. `.venv/bin/python herramientas/felicitacion.py pessebre "Bon Nadal 2026" "de la família ..." ca`: la postal queda en `salida/postal_final_pessebre_ca.png`.
-8. `.venv/bin/python herramientas/montaje_pessebre.py hojas`: los recortables en `salida/pessebre_retallable.pdf` y el fondo en A3 en `salida/pessebre_fons_A3.pdf`. Imprímelos al 100 %, mejor en cartulina.
+3. A `trabajo/pessebre/reparto.json`, escriu a `persona` el nom de qui fa cada paper (el mateix que el de la seva figureta) i canvia els `textos` dels retallables.
+4. Les figuretes, a `pessebre/figuritas/<Nom>.png` (o `.jpg`):
+   - Del xat de Gemini: desa-les aquí. `.venv/bin/python herramientas/pessebre.py prompts` et dona els textos amb els vostres noms.
+   - Amb l'API de pagament: posa la clau en un fitxer `.env` (`API_KEY=...`) i 2-4 fotos de cada persona a `personas/<Nom>/`, executa `.venv/bin/python herramientas/pessebre.py figuritas 2 1`, mira `trabajo/pessebre/figuritas_hoja_*.jpg` i tria: `.venv/bin/python herramientas/pessebre.py elegir_figuritas '{"Anna": 3, "Pau": 1}'`.
+5. `.venv/bin/python herramientas/montaje_pessebre.py recortar` (la primera vegada descarrega el model de retall, de gairebé 1 GB).
+6. `.venv/bin/python herramientas/montaje_pessebre.py componer` i mira `trabajo/pessebre/postal_montaje_vista.jpg`. Si una figura queda massa gran, massa petita o mal posada, retoca el seu paper a `trabajo/pessebre/montaje.json` (`x`, `y`, `escala`, `espejo`, `luz`) i torna a compondre.
+7. `.venv/bin/python herramientas/felicitacion.py pessebre "Bon Nadal 2026" "de la família ..." ca`: la postal queda a `salida/postal_final_pessebre_ca.png`.
+8. `.venv/bin/python herramientas/montaje_pessebre.py hojas`: els retallables a `salida/pessebre_retallable.pdf` i el fons en A3 a `salida/pessebre_fons_A3.pdf`. Imprimeix-los al 100 %, millor en cartolina.
 
-## El del GPI, de ejemplo
+## El del GPI, d'exemple
 
-En `ejemplo_pessebre/gpi/` están nuestras 13 figuritas, cómo rellenamos el reparto (con descripciones a medida de cada uno) y una hoja de recortables.
+A `ejemplo_pessebre/gpi/` hi ha les nostres 13 figuretes, com vam omplir el repartiment (amb descripcions fetes a mida per a cadascú) i un full de retallables.
 
-![Las figuritas del GPI](ejemplo_pessebre/gpi/figuritas.jpg)
+![Les figuretes del GPI](ejemplo_pessebre/gpi/figuritas.jpg)
 
-## Fotos y dinero
+## Fotos i diners
 
-- Las fotos solo van a Google, para hacer las figuritas. En el chat de Gemini, un chat temporal evita que se usen para mejorar Gemini; con la API de pago, Google no las usa.
-- Nada vuestro (fotos, figuritas, postales, la clave) entra en git: lo deja fuera el `.gitignore`.
-- Con API de pago, el programa no lanza una tanda que pase del tope de `ajustes.json` (`presupuesto_usd`, 10 $ de entrada).
+- Les fotos només van a Google, per fer les figuretes. Al xat de Gemini, un xat temporal evita que es facin servir per millorar Gemini; amb l'API de pagament, Google no les fa servir.
+- Res del que és vostre (fotos, figuretes, postals, la clau) no entra a git: el `.gitignore` ho deixa fora.
+- Amb l'API de pagament, el programa no llança cap tanda que passi del límit d'`ajustes.json` (`presupuesto_usd`, 10 $ per defecte).
 
-## Más
+## Més
 
-- [docs/proyecto.md](docs/proyecto.md): el proyecto completo del GPI, con el editor de caras de la postal de los elfos y el resto de herramientas.
+- [docs/proyecto.md](docs/proyecto.md): el projecte complet del GPI (en castellà), amb l'editor de cares de la postal dels elfs i la resta d'eines.
 - Tests: `.venv/bin/python -m pytest -q`.

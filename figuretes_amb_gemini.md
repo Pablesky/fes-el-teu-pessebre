@@ -1,21 +1,21 @@
-# Figuritas en el chat de Gemini, sin API de pago
+# Figuretes al xat de Gemini, sense API de pagament
 
-Cada figurita se hace en un minuto, desde el ordenador o el móvil:
+Cada figureta es fa en un minut, des de l'ordinador o el mòbil:
 
-1. Abre [Gemini](https://gemini.google.com) (o su app) y empieza un chat nuevo. Si te deja elegir, usa Nano Banana Pro.
-2. Arrastra al chat 1 o 2 fotos de la persona: de frente y con buena luz.
-3. Copia el texto de su papel (botón de copiar, arriba a la derecha de cada recuadro), pégalo y envía.
-4. Si no se parece, pide otra («otra, que se parezca más a la foto») o empieza un chat nuevo.
-5. Descarga la que más os guste y guárdala en `pessebre/figuritas/` con el nombre de la persona, por ejemplo `Anna.png` (vale `.jpg`). Si usas un agente, arrástrasela al chat o dile dónde está.
+1. Obre [Gemini](https://gemini.google.com) (o la seva app) i comença un xat nou. Si et deixa triar, fes servir Nano Banana Pro.
+2. Arrossega al xat una o dues fotos de la persona: de cara i amb bona llum.
+3. Copia el text del seu paper (botó de copiar, a dalt a la dreta de cada requadre), enganxa'l i envia'l.
+4. Si no s'hi assembla, demana'n una altra («una altra, que s'assembli més a la foto») o comença un xat nou.
+5. Descarrega la que més us agradi i desa-la a `pessebre/figuritas/` amb el nom de la persona, per exemple `Anna.png` (també val `.jpg`). Si fas servir un agent, arrossega-la al seu xat o digues-li on és.
 
-Para que encaje con quien lo hace, cambia el texto antes de enviarlo (es inglés sencillo):
+Perquè encaixi amb qui el fa, canvia el text abans d'enviar-lo (és anglès senzill):
 
-- Un niño o una niña: añade al final `The person is a child, about 7 years old.`
-- Un hombre en el papel de una reina: cambia `Queen` y `queen` por `King` y `king`. Y al revés en los papeles de hombre.
-- Rasgos que el modelo no debe perder: añade `Notes about this person: curly brown hair, round glasses.`
+- Un nen o una nena: afegeix al final `The person is a child, about 7 years old.`
+- Un home que fa de reina: canvia `Queen` i `queen` per `King` i `king`. I a l'inrevés per als papers d'home.
+- Trets que el model no ha de perdre: afegeix `Notes about this person: curly brown hair, round glasses.`
 
-La versión gratuita de Gemini tiene un límite de imágenes al día: si se acaba, se sigue otro día.
-Cuando tengáis todas, la postal y los recortables se hacen gratis en el ordenador: lo explica el [README](README.md).
+La versió gratuïta de Gemini té un límit d'imatges al dia: si s'acaba, continueu un altre dia.
+Quan les tingueu totes, la postal i els retallables es fan de franc a l'ordinador: ho explica el [README](README.md).
 
 ## Nen Jesús
 

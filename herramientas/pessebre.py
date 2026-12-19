@@ -261,16 +261,16 @@ def prompts() -> None:
         sys.exit("No hay nadie en el reparto: pon el nombre de cada persona en «persona» de su papel, en trabajo/pessebre/reparto.json")
     gente = personas()
     (PESSEBRE / "figuritas").mkdir(parents=True, exist_ok=True)
-    partes = ["# Figuritas en el chat de Gemini", "",
-              "Para cada persona: abre un chat nuevo en Gemini (gemini.google.com o la app), arrastra 1 o 2 fotos suyas, "
-              "pega su texto y envía. Si no se parece, pide otra. Descarga la que más os guste y guárdala en "
-              "`pessebre/figuritas/` con el nombre que pone en su apartado (vale .png o .jpg).", ""]
+    partes = ["# Figuretes al xat de Gemini", "",  # en catalán, como la guía figuretes_amb_gemini.md
+              "Per a cada persona: obre un xat nou a Gemini (gemini.google.com o l'app), arrossega-hi una o dues fotos seves, "
+              "enganxa el seu text i envia'l. Si no s'hi assembla, demana'n una altra. Descarrega la que més us agradi i desa-la a "
+              "`pessebre/figuritas/` amb el nom que posa al seu apartat (també val .jpg).", ""]
     for pid, papel in REPARTO.items():
-        partes += [f"## {pid} · {papel['papel']}", "", f"Guárdala como `pessebre/figuritas/{pid}.png`", "",
+        partes += [f"## {pid} · {papel['papel']}", "", f"Desa-la com a `pessebre/figuritas/{pid}.png`", "",
                    "```text", texto_chat(papel, gente[pid].ficha if pid in gente else ""), "```", ""]
     ruta = DATOS / "prompts.md"
     ruta.write_text("\n".join(partes), encoding="utf-8")
-    print(f"{len(REPARTO)} textos en {ruta.relative_to(PROYECTO)}")
+    print(f"Fet: {ruta.relative_to(PROYECTO)} ({len(REPARTO)} {'persona' if len(REPARTO) == 1 else 'persones'})")
 
 
 def preparar() -> None:
@@ -278,20 +278,21 @@ def preparar() -> None:
     rutas.crear()
     DATOS.mkdir(parents=True, exist_ok=True)
     PESSEBRE.mkdir(exist_ok=True)
+    # Los mensajes de preparar van en catalán, como el README: es lo primero que ve quien empieza
     for nombre in ("reparto.json", "montaje.json"):
         destino = DATOS / nombre
         if destino.exists():
-            print("ya estaba, no se toca:", destino.relative_to(PROYECTO))
+            print("ja hi era, no es toca:", destino.relative_to(PROYECTO))
         else:
             shutil.copyfile(datos_pessebre.EJEMPLO / nombre, destino)
-            print("copiado:", destino.relative_to(PROYECTO))
+            print("copiat:", destino.relative_to(PROYECTO))
     if (PESSEBRE / "fondo.png").exists():
-        print("ya estaba, no se toca: pessebre/fondo.png")
+        print("ja hi era, no es toca: pessebre/fondo.png")
     else:
         imagen.abrir(datos_pessebre.EJEMPLO / "fondo.jpg").save(PESSEBRE / "fondo.png")
-        print("copiado: pessebre/fondo.png")
-    print("Ahora pon las fotos de cada persona en personas/<nombre>/ y su nombre en «persona» del papel que hace,\n"
-          "en trabajo/pessebre/reparto.json. Los pasos siguientes están en el README («El pessebre con otras caras»).")
+        print("copiat: pessebre/fondo.png")
+    print("Ara, a trabajo/pessebre/reparto.json, posa el nom de cada persona a «persona» del paper que fa.\n"
+          "Les figuretes: de franc al xat de Gemini (figuretes_amb_gemini.md) o amb l'API de pagament (README).")
 
 
 if __name__ == "__main__":

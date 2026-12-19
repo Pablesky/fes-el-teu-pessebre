@@ -1,5 +1,5 @@
 {
- "nota": "Un papel por figura. «persona»: el nombre de la carpeta de quien lo hace en personas/ (vacío: ese papel no sale). «descripcion» va tal cual en el prompt de la figurita (en inglés): adáptala a quien lo haga si hace falta. «alto_mm»: alto de la figura en los recortables (de pie, unos 100); «alto_postal_mm», si está, el de la postal. «aspecto»: forma de la foto de la figurita. «textos»: los de los recortables.",
+ "nota": "Un paper per figura. «persona»: el nom de qui el fa, el mateix que el de la seva figureta (pessebre/figuritas/<nom>.png) i el de la seva carpeta de fotos a personas/, si n'hi ha (buit: aquest paper no surt). «descripcion» va tal qual al prompt de la figureta (en anglès): adapta-la a qui el faci si cal. «alto_mm»: alçada de la figura als retallables (dreta, uns 100); «alto_postal_mm», si hi és, la de la postal. «aspecto»: forma de la foto de la figureta. «textos»: els dels retallables.",
  "textos": {
   "titulo_recortables": "Pessebre retallable del GPI · Nadal 2026",
   "instrucciones": [

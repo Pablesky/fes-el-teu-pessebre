@@ -1,5 +1,5 @@
 # Fes el teu pessebre
 
-Las instrucciones para agentes están en AGENTS.md:
+Instructions for agents are in AGENTS.md:
 
 @AGENTS.md

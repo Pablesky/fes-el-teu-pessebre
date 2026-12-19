@@ -1,5 +1,5 @@
 {
- "nota": "Va por papeles (los de reparto.json). figuras: x, y son el centro y el pie de la peana en píxeles del fondo (5056x3392). El alto sale de la perspectiva en y (o en y_escala) por el alto relativo de cada figura; escala lo retoca. espejo: dar la vuelta. luz: más clara (>1) o más oscura (<1). hojas: los recortables, hoja a hoja y fila a fila.",
+ "nota": "Va per papers (els de reparto.json). figuras: x, y són el centre i el peu de la peanya en píxels del fons (5056x3392). L'alçada surt de la perspectiva en y (o en y_escala) per l'alçada relativa de cada figura; escala la retoca. espejo: girar-la com en un mirall. luz: més clara (>1) o més fosca (<1). hojas: els retallables, full a full i fila a fila.",
  "hojas": [
   [
    [

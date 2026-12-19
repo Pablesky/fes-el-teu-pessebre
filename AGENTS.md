@@ -1,39 +1,39 @@
-# Para agentes (Claude Code, Codex, Cursor…)
+# For agents (Claude Code, Codex, Cursor…)
 
-Este repo hace un pessebre de figuritas de barro con las caras de una familia o un grupo: una postal de Navidad y figuras recortables para imprimir. Cuando alguien quiera hacer el suyo, guíale paso a paso, en su idioma y sin dar por hecho que sabe programar. Los comandos los lanzas tú.
+This repo turns a family or a group into clay figurines of a Catalan nativity scene (pessebre): a Christmas card and cut-out figures to print. When someone wants to make theirs, guide them step by step, in their own language (usually Catalan or Spanish), without assuming they can code. You run the commands.
 
-## Reglas
+## Rules
 
-- **Dinero.** Solo gastan `pessebre.py figuritas` y `pessebre.py fondo`, que usan la API de pago de Gemini. Antes de lanzarlos di cuántas imágenes y cuánto cuesta, y espera un sí: `figuritas 2 1` son 3 candidatas por persona, unos 0,23 $ por persona. Si no tiene API de pago, las figuritas se hacen en el chat de Gemini (paso 4). Todo lo demás es gratis.
-- **La clave.** La pone la persona en `.env` (`API_KEY=...`). No se la pidas por el chat, no leas `.env` y no la copies a ningún sitio. Para comprobarla sin gastar: `.venv/bin/python -m postal comprobar`.
-- **Fotos y figuritas son privadas.** No las mandes a ningún sitio (solo a Gemini, al generar) y no hagas commit ni push: el `.gitignore` ya deja fuera `personas/`, `pessebre/`, `trabajo/`, `salida/` y `versiones/`.
-- **No borres nada** de `trabajo/`, `versiones/` ni `salida/`: el programa guarda cada versión con fecha.
-- **Mira antes de enseñar.** Abre cada imagen que salga (figuritas, recortes, postal) y comprueba caras, bordes y posiciones antes de dársela.
-- **No generes otro fondo:** las posiciones y la perspectiva están medidas en el de `ejemplo_pessebre/`.
+- **Money.** Only `pessebre.py figuritas` and `pessebre.py fondo` spend money (paid Gemini API). Before running them, say how many images and how much it costs, and wait for a yes: `figuritas 2 1` makes 3 candidates per person, about $0.23 per person. Without a paid API, the figurines are made in the Gemini chat (step 4). Everything else is free.
+- **The API key.** The person puts it in `.env` (`API_KEY=...`). Don't ask for it in the chat, don't read `.env` and don't copy it anywhere. To check it without spending: `.venv/bin/python -m postal comprobar`.
+- **Photos and figurines are private.** Don't send them anywhere (only to Gemini, when generating) and don't commit or push: `.gitignore` already leaves out `personas/`, `pessebre/`, `trabajo/`, `salida/` and `versiones/`.
+- **Don't delete anything** in `trabajo/`, `versiones/` or `salida/`: the tools keep every version with its date.
+- **Look before you show.** Open every image you produce (figurines, cut-outs, card) and check faces, edges and positions before handing it over.
+- **Don't generate another background:** positions and perspective are measured on the one in `ejemplo_pessebre/`.
 
-## Pasos
+## Steps
 
-Desde la raíz del repo. En Windows, `.venv\Scripts\python` en vez de `.venv/bin/python`.
+From the repo root. On Windows, use `.venv\Scripts\python` instead of `.venv/bin/python`. Folder, file and command names are in Spanish.
 
-1. **Entorno**, una vez: con [uv](https://docs.astral.sh/uv/), `uv venv .venv --python 3.12` y `uv pip install --python .venv -r requirements.txt`.
-2. `.venv/bin/python herramientas/pessebre.py preparar`: crea las carpetas y copia el reparto, el montaje y el fondo de ejemplo. No sobrescribe nada.
-3. **Reparto.** Enséñale los papeles de `trabajo/pessebre/reparto.json` y pregunta quién hace cada uno. Escribe cada nombre en `persona`: es también el nombre de sus ficheros, así que sin espacios ni barras. Los papeles vacíos no salen. Adapta la `descripcion` (es el prompt, en inglés) a quien lo hace: `King` en vez de `Queen` si es un hombre, `as a child` si es un niño (y baja su `alto_mm`, por ejemplo a 80). Pon su familia o grupo en `textos`.
-4. **Figuritas**, según tenga o no API de pago:
-   - **Sin API, en el chat de Gemini.** `.venv/bin/python herramientas/pessebre.py prompts` deja un texto por persona en `trabajo/pessebre/prompts.md`. Para cada persona, dale su texto y explícale: chat nuevo en gemini.google.com o en la app, arrastrar 1 o 2 fotos suyas, pegar el texto, enviar y descargar la que más le guste. Cuando te la pase, arrastrándola al chat o diciéndote dónde está, cópiala a `pessebre/figuritas/<Nombre>.png` (o `.jpg`) y mírala: una sola figura, entera, sobre fondo claro.
-   - **Con API.** Que ponga la clave en `.env` y compruébala. Pídele 2-4 fotos de cada persona y guárdalas en `personas/<Nombre>/`. Si te cuenta rasgos (pelo, gafas, barba), escríbelos en inglés y en una línea en `personas/<Nombre>/ficha.txt`. Di el coste, espera el sí y lanza `pessebre.py figuritas 2 1`. Enséñale `trabajo/pessebre/figuritas_hoja_*.jpg` y apunta su elección con `pessebre.py elegir_figuritas '{"Nombre": 3, ...}'`. Si ninguna se parece, `pessebre.py figuritas 0 2 Nombre` hace 2 más con Pro (unos 0,27 $).
-5. `.venv/bin/python herramientas/montaje_pessebre.py recortar` y mira `trabajo/pessebre/recortes_control.jpg`: cada figura sin fondo, sin trozos de más ni de menos. La primera vez descarga el modelo de recorte BiRefNet (casi 1 GB). Si se cuela la marca de agua de Gemini, recorta esa esquina de la figurita y repite.
-6. `.venv/bin/python herramientas/montaje_pessebre.py componer` y mira `trabajo/pessebre/postal_montaje_vista.jpg`. Para mover o cambiar de tamaño una figura, edita su papel en `trabajo/pessebre/montaje.json` (`x`, `y`: el pie de la peana, en píxeles del fondo de 5056 × 3392; `escala`; `espejo`; `luz`) y vuelve a componer.
-7. `.venv/bin/python herramientas/felicitacion.py pessebre "Bon Nadal 2026" "de la família ..." ca`: añade la franja con el texto. La postal final es `salida/postal_final_pessebre_ca.png` (y `.jpg`).
-8. `.venv/bin/python herramientas/montaje_pessebre.py hojas`: los recortables en `salida/pessebre_retallable.pdf` y el fondo en A3 en `salida/pessebre_fons_A3.pdf`. Se imprimen al 100 %.
+1. **Environment**, once: with [uv](https://docs.astral.sh/uv/), `uv venv .venv --python 3.12` and `uv pip install --python .venv -r requirements.txt`.
+2. `.venv/bin/python herramientas/pessebre.py preparar`: creates the folders and copies the example cast, layout and background. It never overwrites anything.
+3. **Cast.** Show them the roles in `trabajo/pessebre/reparto.json` and ask who plays each one. Write each name in `persona`: it is also the name of their files, so no spaces or slashes. Empty roles don't appear. Adapt `descripcion` (the prompt, in English) to whoever plays the role: `King` instead of `Queen` for a man, `as a child` for a child (and lower their `alto_mm`, e.g. to 80). Put their family or group name in `textos`, which is printed on the cut-out sheets.
+4. **Figurines**, depending on whether they have a paid API:
+   - **No API: the Gemini chat.** `.venv/bin/python herramientas/pessebre.py prompts` writes one text per person to `trabajo/pessebre/prompts.md`. For each person, give them their text and explain: new chat at gemini.google.com or in the app, drag in 1 or 2 photos of the person, paste the text, send, and download the one they like best. When they hand it to you (dragging it into the chat or telling you where it is), copy it to `pessebre/figuritas/<Name>.png` (or `.jpg`) and look at it: one single figure, whole, on a light background.
+   - **With API.** Have them put the key in `.env`, and check it. Ask for 2-4 photos of each person and save them in `personas/<Name>/`. If they mention features (hair, glasses, beard), write them in English on one line in `personas/<Name>/ficha.txt`. State the cost, wait for the yes and run `pessebre.py figuritas 2 1`. Show them `trabajo/pessebre/figuritas_hoja_*.jpg` and record their choice with `pessebre.py elegir_figuritas '{"Name": 3, ...}'`. If none looks like them, `pessebre.py figuritas 0 2 Name` makes 2 more with Pro (about $0.27).
+5. `.venv/bin/python herramientas/montaje_pessebre.py recortar` and look at `trabajo/pessebre/recortes_control.jpg`: each figure without its background, nothing missing or extra. The first run downloads the BiRefNet cut-out model (almost 1 GB). If the Gemini watermark sneaks in, crop that corner off the figurine and run it again.
+6. `.venv/bin/python herramientas/montaje_pessebre.py componer` and look at `trabajo/pessebre/postal_montaje_vista.jpg`. To move or resize a figure, edit its role in `trabajo/pessebre/montaje.json` (`x`, `y`: the foot of the base, in pixels of the 5056 × 3392 background; `escala`; `espejo` to mirror it; `luz` for brightness) and compose again.
+7. `.venv/bin/python herramientas/felicitacion.py pessebre "Bon Nadal 2026" "de la família ..." ca`: adds the greeting strip. The final card is `salida/postal_final_pessebre_ca.png` (and `.jpg`).
+8. `.venv/bin/python herramientas/montaje_pessebre.py hojas`: the cut-outs in `salida/pessebre_retallable.pdf` and the background in A3 in `salida/pessebre_fons_A3.pdf`. Print at 100 %.
 
-## Más o menos gente
+## More or fewer people
 
-- **Menos de 13:** deja vacíos los papeles que sobran.
-- **Más:** copia un papel en `reparto.json` con otra clave (por ejemplo `pastor_3`), dale sitio en `montaje.json` (en `figuras`, sobre el suelo del fondo, y en una fila de `hojas`) y compón para comprobarlo.
+- **Fewer than 13:** leave the spare roles empty.
+- **More:** copy a role in `reparto.json` under a new key (e.g. `pastor_3`), give it a spot in `montaje.json` (in `figuras`, on the ground of the background, and in a row of `hojas`) and compose to check.
 
-## Referencias
+## References
 
-- `figuritas_con_gemini.md`: la guía del chat de Gemini, con un texto por papel.
-- `ejemplo_pessebre/gpi/`: el del GPI, hecho con este repo (su reparto con descripciones a medida, las figuritas y la postal).
-- `docs/proyecto.md`: el proyecto completo (el editor de caras de la postal de los elfos y el resto de herramientas).
+- `figuretes_amb_gemini.md`: the Gemini chat guide for people (in Catalan), one text per role.
+- `ejemplo_pessebre/gpi/`: the GPI's own, made with this repo (their cast with personalised descriptions, the figurines and the card).
+- `docs/proyecto.md`: the full project, in Spanish (the face editor used for the elves card and the other tools).
 - Tests: `.venv/bin/python -m pytest -q`.

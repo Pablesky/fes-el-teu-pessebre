@@ -82,7 +82,7 @@ def test_el_ejemplo_es_coherente_y_no_lleva_nombres():
 def test_la_guia_del_chat_de_gemini_esta_al_dia():
     import pessebre
 
-    guia = (datos_pessebre.PROYECTO / "figuritas_con_gemini.md").read_text(encoding="utf-8")
+    guia = (datos_pessebre.PROYECTO / "figuretes_amb_gemini.md").read_text(encoding="utf-8")
     reparto = json.loads((datos_pessebre.EJEMPLO / "reparto.json").read_text(encoding="utf-8"))
     for papel in reparto["papeles"].values():
         assert f"## {papel['papel']}" in guia and pessebre.texto_chat(papel) in guia
